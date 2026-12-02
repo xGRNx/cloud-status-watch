@@ -124,6 +124,31 @@ def iso(dt):
     return dt.astimezone(timezone.utc).isoformat(timespec="seconds") if dt else None
 
 
+def load_state(path):
+    """อ่าน state.json โดยไม่ทำให้รอบรันตาย — คืน (state, คำอธิบายปัญหา หรือ None)
+
+    ไฟล์ที่ถูกเขียนค้างไว้ (ตัดกลางคัน) หรือถูกแก้ด้วยมือจนพัง จะทำให้ทุก ๆ รอบรัน
+    ตายตั้งแต่บรรทัดนี้ ถ้าไม่ดักไว้ ระบบจะหยุดเฝ้าไปตลอดโดยไม่มีใครรู้
+    """
+    if not path.exists():
+        return {}, None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        return {}, f"อ่านไฟล์ state ไม่ได้ ({type(e).__name__}) — รอบนี้เริ่มนับใหม่"
+    if not isinstance(data, dict):
+        return {}, f"ไฟล์ state ไม่ใช่ JSON object ({type(data).__name__}) — รอบนี้เริ่มนับใหม่"
+    return data, None
+
+
+def save_state(path, state):
+    """เขียน state แบบ atomic (ไฟล์ชั่วคราว + os.replace) จึงไม่เหลือ state ครึ่งไฟล์"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def clean(text, limit=500):
     text = html.unescape(text or "")
     text = re.sub(r"<[^>]+>", " ", text)
@@ -186,7 +211,10 @@ def post_fields(title, message):
     summary = Current status ถ้าไม่มีใช้ Final status ถ้าไม่มีอีกใช้ข้อความทั้งก้อน"""
     p = split_message(message)
     body = p["current"] or p["final"] or clean(message, 20000)
-    return {"title": clean(title, 250) or first_sentence(p["impact"])[:250],
+    # ไม่มีทั้ง Title และ User impact (เจอจริง 2026-11-13: แจ้ง "new" โดยไม่มีหัวข้อ)
+    # จึงใช้ประโยคแรกของเนื้อความแทน เพื่อไม่ให้การแจ้งเตือนไม่มีหัวข้อเลย
+    fallback = first_sentence(p["impact"]) or first_sentence(body)
+    return {"title": clean(title, 250) or clip_sentence(fallback, 250),
             "summary": clip_sentence(body, SUMMARY_LIMIT), "final": clip_sentence(p["final"], SUMMARY_LIMIT),
             "next": p["next"], "start": p["start"], "end": p["end"]}
 
@@ -270,9 +298,16 @@ def read_ms_json(text):
     except ValueError as e:
         raise Problem("parse", f"JSON: {e}")
     if isinstance(data, list):
-        if not data:
+        # หน้าสาธารณะตอบเป็นรายการได้: เลือกประกาศที่ยังมีเหตุอยู่ (ถ้ามีหลายรายการเอาอันที่ update ล่าสุด)
+        # ไม่ใช่หยิบ data[0] เฉย ๆ เพราะรายการแรกอาจเป็นประกาศที่ปิดแล้ว ทำให้เหตุที่ยังเปิดอยู่หายไป
+        rows = [r for r in data if isinstance(r, dict) and "Status" in r]
+        if not rows:
+            if data:
+                raise Problem("shape", "ไม่พบ field Status ในรายการ")
             return dict(EMPTY_POST)
-        data = data[0]
+        def _ts(r):
+            return parse_dt(r.get("LastUpdatedTime") or r.get("AuthoredDateTime")) or datetime.min.replace(tzinfo=timezone.utc)
+        data = max([r for r in rows if not is_ok(r.get("Status"))] or rows, key=_ts)
     if not isinstance(data, dict) or "Status" not in data:
         raise Problem("shape", "ไม่พบ field Status")
     return {"ok": is_ok(data.get("Status")), "status": str(data.get("Status")),
@@ -475,12 +510,48 @@ def send_discord(webhook, embeds, dry_run):
 
 def embed(kind, title, desc="", fields=(), url=None, footer=None):
     e = {"title": title[:250], "description": desc[:3500], "color": COLOR[kind],
-         "fields": [{"name": n, "value": str(v)[:1000] or "-", "inline": inline} for n, v, inline in fields]}
+         "fields": [{"name": n[:256], "value": str(v)[:1000] or "-", "inline": inline} for n, v, inline in fields]}
     if url:
         e["url"] = url
     if footer:
         e["footer"] = {"text": footer[:1900]}
     return e
+
+
+def source_label(name):
+    """ชื่อที่ใช้แสดงของแต่ละแหล่ง/การตรวจ (รวม remark ที่ไม่ใช่แหล่งข้อมูล)"""
+    if name in SOURCES:
+        return SOURCES[name][0]
+    return {"ms_crosscheck": "Microsoft 365 (เทียบ JSON กับ RSS)",
+            "ms_stale": "Microsoft 365 (ความสดของข้อมูล)",
+            "consumer_stale": "Microsoft 365 consumer (ความสดของข้อมูล)"}.get(name, name)
+
+
+REMARK_KEYS = [*SOURCES, "ms_crosscheck", "ms_stale", "consumer_stale"]
+
+
+def print_status(state_path, now=None):
+    """พิมพ์สรุปจาก state.json โดยไม่เรียกเว็บ ไม่ส่ง Discord และไม่แก้ไฟล์ — คืน exit code"""
+    now = now or datetime.now(timezone.utc)
+    if not state_path.exists():
+        print(f"ไม่พบไฟล์ state: {state_path}")
+        return 1
+    state, problem = load_state(state_path)
+    if problem:
+        print(f"{problem} ({state_path})")
+        return 1
+    last = state.get("last_run") or {}
+    at = parse_dt(last.get("at"))
+    if at:
+        print(f"รอบล่าสุด: {fmt_ict(at)} — {max(0, int((now - at).total_seconds() // 60))} นาทีที่แล้ว")
+    else:
+        print("รอบล่าสุด: ไม่มีข้อมูล (state จากเวอร์ชันก่อนหน้า หรือยังไม่เคยรันสำเร็จ)")
+    for name, value in (last.get("readings") or {}).items():
+        print(f"• {name}: {value}")
+    for name, info in (state.get("health") or {}).items():
+        if info.get("alerted"):
+            print(f"⚠️ Remark ที่เปิดอยู่ — {source_label(name)}: {PROBLEM_TEXT.get(info.get('code'), info.get('code'))}")
+    return 0
 
 
 # ---------------------------------------------------------------- main
@@ -492,17 +563,27 @@ def main():
     ap.add_argument("--log-dir", default="logs")
     ap.add_argument("--now", help="กำหนดเวลาปัจจุบัน (ISO 8601) สำหรับทดสอบ")
     ap.add_argument("--save", action="store_true", help="ใช้คู่กับ --dry-run เพื่อบันทึก state/log ด้วย")
+    ap.add_argument("--status", action="store_true",
+                    help="พิมพ์สถานะล่าสุดจาก state.json แล้วจบ (ไม่เรียกเว็บ ไม่ส่ง Discord)")
     args = ap.parse_args()
 
-    now = parse_dt(args.now) if args.now else datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)
+    if args.now:
+        now = parse_dt(args.now)
+        if now is None:
+            ap.error(f"ค่า --now ไม่ถูกต้อง: {args.now!r} (ต้องเป็น ISO 8601 เช่น 2026-12-03T00:00:00Z)")
+
+    state_path = Path(args.state_dir) / "state.json"
+    if args.status:
+        sys.exit(print_status(state_path, now))
+
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
     if not webhook and not args.dry_run:
         sys.exit("ไม่พบ DISCORD_WEBHOOK_URL — ตั้งค่าใน GitHub Secrets หรือใช้ --dry-run")
     aws_filter = [t.strip().lower() for t in os.environ.get("AWS_ALERT_FILTER", "").split(",") if t.strip()]
 
-    state_path = Path(args.state_dir) / "state.json"
     first_run = not state_path.exists()
-    state = {} if first_run else json.loads(state_path.read_text(encoding="utf-8"))
+    state, state_problem = load_state(state_path)
     health = state.setdefault("health", {})
 
     embeds, logs, problems, readings = [], [], {}, {}
@@ -814,10 +895,7 @@ def main():
         state["claude"] = cur_cl
 
     # ---- Remark เรื่องสุขภาพของแหล่งข้อมูล
-    label = {**{k: v[0] for k, v in SOURCES.items()},
-             "ms_crosscheck": "Microsoft 365 (เทียบ JSON กับ RSS)", "ms_stale": "Microsoft 365 (ความสดของข้อมูล)",
-             "consumer_stale": "Microsoft 365 consumer (ความสดของข้อมูล)"}
-    for name in label:
+    for name in REMARK_KEYS:
         p, was = problems.get(name), health.get(name, {})
         if p is None:
             # upenn ถูกเรียกเฉพาะบางรอบ จึงไม่ถือว่า "หาย" จนกว่าจะเรียกสำเร็จจริง
@@ -826,25 +904,36 @@ def main():
             if was.get("alerted"):
                 note = ("ต้นทางมี update ใหม่ หรือปิดเหตุแล้ว" if was.get("code") in ("stale", "overdue")
                         else "แหล่งข้อมูลกลับมาอ่านได้ตามปกติ")
-                embeds.append(embed("resolved", f"🟢 Remark ปิด: {label[name]}", note))
+                embeds.append(embed("resolved", f"🟢 Remark ปิด: {source_label(name)}", note))
                 log("remark_cleared", name, code=was.get("code"))
             health.pop(name, None)
             continue
         n = min(was.get("n", 0) + 1 if was.get("code") == p.code else 1, FAIL_THRESHOLD)
         alerted = was.get("alerted", False) and was.get("code") == p.code
         if not alerted and n >= (1 if p.code in IMMEDIATE else FAIL_THRESHOLD):
-            embeds.append(embed("remark", f"⚠️ Remark: {label[name]}", PROBLEM_TEXT[p.code],
+            embeds.append(embed("remark", f"⚠️ Remark: {source_label(name)}", PROBLEM_TEXT[p.code],
                                 [("รายละเอียด", p.detail or "-", False)],
                                 footer="การแจ้งเตือนจากแหล่งนี้อาจไม่ครบหรือล่าช้า จนกว่า remark นี้จะปิด"))
             log("remark", name, code=p.code, detail=p.detail)
             alerted = True
         health[name] = {"code": p.code, "n": n, "alerted": alerted}
 
-    open_remarks = [f"{label[k]}: {PROBLEM_TEXT[v['code']]}" for k, v in health.items() if v.get("alerted")]
+    open_remarks = [f"{source_label(k)}: {PROBLEM_TEXT.get(v.get('code'), v.get('code'))}"
+                    for k, v in health.items() if v.get("alerted")]
     if open_remarks:
         for e in embeds:
             if e["color"] in (COLOR["new"], COLOR["update"]) and "footer" not in e:
                 e["footer"] = {"text": ("Remark ที่ยังเปิดอยู่ — " + " | ".join(open_remarks))[:1900]}
+
+    if state_problem:
+        embeds.append(embed("remark", "⚠️ Remark: ไฟล์ state", state_problem,
+                            footer="ระบบเริ่มนับใหม่ รอบนี้อาจไม่แจ้งเหตุที่เกิดก่อนหน้า — ไฟล์เดิมถูกเก็บไว้ที่ state.json.corrupt"))
+        log("state_reset", "system", detail=state_problem)
+
+    # เก็บสรุปของรอบนี้ไว้ใน state เพื่อให้ --status อ่านได้โดยไม่ต้องเรียกเว็บ
+    # (แหล่งที่ไม่ได้ถูกเรียกในรอบนี้ เช่น UPenn ที่ดึงทุก 30 นาที คงค่าล่าสุดไว้)
+    state["last_run"] = {"at": iso(now),
+                         "readings": {**((state.get("last_run") or {}).get("readings") or {}), **readings}}
 
     if first_run:
         lines = "\n".join(f"• **{k}**: {v}" for k, v in readings.items())
@@ -859,8 +948,12 @@ def main():
         print(f"\n[dry-run] {len(embeds)} ข้อความ, {len(logs)} บรรทัด log, ไม่บันทึก state")
         return
     state["last_run_date"] = now.astimezone(ICT).date().isoformat()
-    state_path.parent.mkdir(parents=True, exist_ok=True)
-    state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    if state_problem:   # เก็บสำเนาไฟล์ที่พังไว้ดู แล้วเขียนทับด้วย state ใหม่
+        try:
+            state_path.replace(state_path.with_name(state_path.name + ".corrupt"))
+        except OSError:
+            pass
+    save_state(state_path, state)
     if logs:
         log_path = Path(args.log_dir) / f"events-{now.astimezone(ICT):%Y-%m}.jsonl"
         log_path.parent.mkdir(parents=True, exist_ok=True)

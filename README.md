@@ -84,16 +84,21 @@ Remark เดิมจะไม่ถูกแจ้งซ้ำทุกรอ�
 ## Log และ state
 
 - `logs/events-YYYY-MM.jsonl` หนึ่งบรรทัดต่อหนึ่งเหตุการณ์ มีเวลา UTC และเวลาไทย แยกไฟล์รายเดือน
-- `state/state.json` สถานะล่าสุดที่ใช้เทียบรอบถัดไป
+- `state/state.json` สถานะล่าสุดที่ใช้เทียบรอบถัดไป เขียนแบบ atomic (เขียนไฟล์ชั่วคราวแล้ว `os.replace` ทับ) ถ้ารอบรันถูกตัดกลางคันจึงไม่เหลือ state ครึ่งไฟล์
+- ถ้า `state.json` อ่านไม่ได้ (ไฟล์เสียหรือแก้ด้วยมือ) ระบบจะไม่หยุดเฝ้า: เก็บของเดิมไว้ที่ `state/state.json.corrupt` เริ่มนับใหม่ และแจ้ง remark หนึ่งครั้ง รอบนั้นจะบันทึกของเดิมโดยไม่แจ้งย้อนหลัง
+- ดูว่ารอบล่าสุดเป็นเมื่อไรและมีอะไรเปิดอยู่ โดยไม่เรียกเว็บและไม่ส่ง Discord: `python3 watch.py --status`
 - workflow จะ commit สองโฟลเดอร์นี้เมื่อมีการเปลี่ยนแปลง ประวัติ commit จึงเป็นหลักฐานเวลาอีกชั้นหนึ่ง
 - ถ้าส่ง Discord ไม่สำเร็จ ระบบจะไม่บันทึก state รอบนั้น เพื่อให้รอบถัดไปส่งใหม่
 
-ประเภทเหตุการณ์ใน log: `startup`, `source_added`, `new`, `update`, `resolved`, `info`, `aws`, `id_lookup`, `close_lookup`, `remark`, `remark_cleared`
+ประเภทเหตุการณ์ใน log: `startup`, `source_added`, `new`, `update`, `resolved`, `info`, `aws`, `id_lookup`, `close_lookup`, `remark`, `remark_cleared`, `state_reset`
 รายการ AWS ที่ไม่ได้แจ้งจะมี `notified: false` พร้อม `skip_reason` (`filtered`, `old`, `cap`) ส่วน incident ของ Claude ที่ update ล่าสุดเก่ากว่า 24 ชั่วโมงจะมี `skip_reason` เป็น `old`
 
 ## ทดสอบบนเครื่อง
 
 ```bash
+# ชุดทดสอบ (Python standard library ล้วน ไม่ต้องติดตั้งอะไร)
+python3 -m unittest discover -s tests -v
+
 # ใช้ข้อมูลจำลอง ไม่เรียกเว็บ ไม่ส่ง Discord ไม่บันทึกอะไร
 python3 watch.py --dry-run --fixtures tests/fixtures --now 2026-11-13T09:00:00Z
 

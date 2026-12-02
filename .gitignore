@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 .env
+
+# ไฟล์ชั่วคราวจากการเขียน state แบบ atomic
+*.tmp
