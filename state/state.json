@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-03T18:20:00+00:00",
+  "updated": "2026-12-03T18:30:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -245,8 +245,8 @@
    "u": "2026-11-18T00:18:14+00:00"
   },
   "CP1561240": {
-   "s": "serviceDegradation",
-   "u": "2026-11-24T04:12:31+00:00"
+   "s": "serviceRestored",
+   "u": "2026-12-03T17:47:38+00:00"
   },
   "CR1550885": {
    "s": "postIncidentReviewPublished",
