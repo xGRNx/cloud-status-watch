@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-04T00:20:00+00:00",
+  "updated": "2026-12-04T00:30:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -253,8 +253,8 @@
    "u": "2026-11-18T20:56:27+00:00"
   },
   "CR1551339": {
-   "s": "serviceRestored",
-   "u": "2026-11-13T15:22:49+00:00"
+   "s": "postIncidentReviewPublished",
+   "u": "2026-12-03T23:44:56+00:00"
   },
   "CW1507178": {
    "s": "postIncidentReviewPublished",
