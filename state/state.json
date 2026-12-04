@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-04T23:20:00+00:00",
+  "updated": "2026-12-04T23:30:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -577,8 +577,8 @@
    "u": "2026-11-23T18:38:03+00:00"
   },
   "TM1567135": {
-   "s": "serviceDegradation",
-   "u": "2026-12-04T00:23:18+00:00"
+   "s": "serviceRestored",
+   "u": "2026-12-04T23:08:35+00:00"
   },
   "TM1577123": {
    "s": "serviceDegradation",
