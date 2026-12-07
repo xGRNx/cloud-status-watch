@@ -43,11 +43,6 @@
  },
  "azure": {},
  "claude": {
-  "https://status.claude.com/incidents/0ns5clsk8p2x": {
-   "label": "Resolved",
-   "pub": "2026-10-24T05:53:30+00:00",
-   "title": "Elevated errors for Claude Fable 5 and Claude Fable 5.1"
-  },
   "https://status.claude.com/incidents/0q89dylg9vjk": {
    "label": "Resolved",
    "pub": "2026-10-27T09:56:46+00:00",
@@ -113,6 +108,11 @@
    "pub": "2026-12-02T05:10:19+00:00",
    "title": "Delays in the arrival of purchased Claude credits"
   },
+  "https://status.claude.com/incidents/ghh37vs48662": {
+   "label": "Investigating",
+   "pub": "2026-12-07T07:30:16+00:00",
+   "title": "Elevated errors for multiple models"
+  },
   "https://status.claude.com/incidents/kw2lxj1th04c": {
    "label": "Resolved",
    "pub": "2026-11-08T08:54:43+00:00",
@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-07T07:30:01+00:00",
+  "updated": "2026-12-07T07:40:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
