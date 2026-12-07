@@ -169,20 +169,14 @@
    "title": "Elevated errors for multiple models"
   }
  },
- "health": {
-  "claude": {
-   "alerted": false,
-   "code": "http_error",
-   "n": 1
-  }
- },
+ "health": {},
  "last_run_date": "2026-12-07",
  "ms365": {
   "active": false,
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-07T10:30:00+00:00",
+  "updated": "2026-12-07T10:40:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
