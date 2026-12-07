@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-06T23:50:01+00:00",
+  "updated": "2026-12-07T00:00:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -294,7 +294,7 @@
   },
   "DV1550921": {
    "s": "postIncidentReviewPublished",
-   "u": "2026-11-17T17:42:43+00:00"
+   "u": "2026-12-06T23:16:26+00:00"
   },
   "DZ1515123": {
    "s": "serviceRestored",
