@@ -109,8 +109,8 @@
    "title": "Delays in the arrival of purchased Claude credits"
   },
   "https://status.claude.com/incidents/ghh37vs48662": {
-   "label": "Identified",
-   "pub": "2026-12-07T08:03:20+00:00",
+   "label": "Resolved",
+   "pub": "2026-12-07T08:21:35+00:00",
    "title": "Elevated errors for multiple models"
   },
   "https://status.claude.com/incidents/kw2lxj1th04c": {
@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-07T08:20:00+00:00",
+  "updated": "2026-12-07T08:30:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
