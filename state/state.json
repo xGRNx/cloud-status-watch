@@ -175,9 +175,9 @@
   "active": false,
   "incident_id": null,
   "status": "Available",
-  "title": "Microsoft Admin Center",
-  "updated": "2026-12-08T15:51:01+00:00",
-  "via": "RSS"
+  "title": "",
+  "updated": "2026-12-08T16:00:00+00:00",
+  "via": "JSON"
  },
  "ms_consumer": {
   "Microsoft 365 (Consumer)": "Operational",
@@ -582,7 +582,7 @@
   },
   "TM1577123": {
    "s": "serviceDegradation",
-   "u": "2026-12-07T17:42:31+00:00"
+   "u": "2026-12-08T15:40:46+00:00"
   },
   "TM1578723": {
    "s": "serviceRestored",
