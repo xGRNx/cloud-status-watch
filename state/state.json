@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-08T18:30:00+00:00",
+  "updated": "2026-12-08T18:40:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -188,7 +188,7 @@
   "Microsoft Whiteboard": "Operational",
   "Office for the web (Consumer)": "Operational",
   "OneDrive": "Operational",
-  "Outlook.com": "Operational",
+  "Outlook.com": "Service degradation",
   "Phone Link": "Operational"
  },
  "upenn_feed": {
