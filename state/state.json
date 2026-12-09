@@ -169,20 +169,14 @@
    "title": "Elevated errors for multiple models"
   }
  },
- "health": {
-  "consumer_stale": {
-   "alerted": true,
-   "code": "stale",
-   "n": 2
-  }
- },
+ "health": {},
  "last_run_date": "2026-12-10",
  "ms365": {
   "active": false,
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-09T18:30:00+00:00",
+  "updated": "2026-12-09T18:40:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
