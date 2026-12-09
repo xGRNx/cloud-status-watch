@@ -173,7 +173,7 @@
   "consumer_stale": {
    "alerted": true,
    "code": "stale",
-   "n": 1
+   "n": 2
   }
  },
  "last_run_date": "2026-12-09",
@@ -182,7 +182,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-09T00:40:00+00:00",
+  "updated": "2026-12-09T00:50:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
