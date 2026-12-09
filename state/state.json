@@ -58,11 +58,6 @@
    "pub": "2026-11-17T21:51:09+00:00",
    "title": "Some users unable to sign in with Apple on claude.ai and the Claude iOS app"
   },
-  "https://status.claude.com/incidents/334jvgbrc4ff": {
-   "label": "Resolved",
-   "pub": "2026-10-25T07:53:39+00:00",
-   "title": "Elevated errors for Claude Sonnet 5.5 and other models"
-  },
   "https://status.claude.com/incidents/34wq7gxnxvvm": {
    "label": "Resolved",
    "pub": "2026-11-13T15:38:49+00:00",
@@ -82,6 +77,11 @@
    "label": "Resolved",
    "pub": "2026-10-28T05:48:13+00:00",
    "title": "Elevated errors affecting the Gmail connector"
+  },
+  "https://status.claude.com/incidents/9hy5kp9hjyd2": {
+   "label": "Identified",
+   "pub": "2026-12-09T01:17:10+00:00",
+   "title": "Some users unable to make purchases in the Claude iOS app"
   },
   "https://status.claude.com/incidents/b5cq662qf2wm": {
    "label": "Resolved",
@@ -182,7 +182,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-09T01:10:00+00:00",
+  "updated": "2026-12-09T01:20:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
