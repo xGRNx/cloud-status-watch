@@ -182,7 +182,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-09T04:50:00+00:00",
+  "updated": "2026-12-09T05:00:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -260,7 +260,7 @@
   },
   "CP1584528": {
    "s": "serviceDegradation",
-   "u": "2026-12-09T01:11:43+00:00"
+   "u": "2026-12-09T04:19:59+00:00"
   },
   "CR1550885": {
    "s": "postIncidentReviewPublished",
@@ -269,10 +269,6 @@
   "CR1551339": {
    "s": "postIncidentReviewPublished",
    "u": "2026-12-03T23:44:56+00:00"
-  },
-  "CW1523046": {
-   "s": "serviceRestored",
-   "u": "2026-10-23T23:19:37+00:00"
   },
   "CW1530567": {
    "s": "postIncidentReviewPublished",
@@ -389,6 +385,10 @@
   "EX1569272": {
    "s": "serviceRestored",
    "u": "2026-11-26T23:40:11+00:00"
+  },
+  "EX1584988": {
+   "s": "investigating",
+   "u": "2026-12-09T04:11:43+00:00"
   },
   "IT1516138": {
    "s": "serviceRestored",
