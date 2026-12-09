@@ -79,8 +79,8 @@
    "title": "Elevated errors affecting the Gmail connector"
   },
   "https://status.claude.com/incidents/9hy5kp9hjyd2": {
-   "label": "Identified",
-   "pub": "2026-12-09T01:17:10+00:00",
+   "label": "Resolved",
+   "pub": "2026-12-09T02:12:08+00:00",
    "title": "Some users unable to make purchases in the Claude iOS app"
   },
   "https://status.claude.com/incidents/b5cq662qf2wm": {
@@ -182,7 +182,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-09T02:10:00+00:00",
+  "updated": "2026-12-09T02:20:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
