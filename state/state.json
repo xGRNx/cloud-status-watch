@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "",
-  "updated": "2026-12-09T22:50:00+00:00",
+  "updated": "2026-12-09T23:00:01+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -188,7 +188,7 @@
   "Microsoft Whiteboard": "Operational",
   "Office for the web (Consumer)": "Operational",
   "OneDrive": "Operational",
-  "Outlook.com": "Service restored",
+  "Outlook.com": "Operational",
   "Phone Link": "Operational"
  },
  "upenn_feed": {
@@ -409,8 +409,8 @@
    "u": "2026-12-03T00:23:15+00:00"
   },
   "IT1583188": {
-   "s": "serviceDegradation",
-   "u": "2026-12-09T22:01:44+00:00"
+   "s": "serviceRestored",
+   "u": "2026-12-09T22:25:23+00:00"
   },
   "MO1447619": {
    "s": "serviceRestored",
@@ -526,7 +526,7 @@
   },
   "SP1585383": {
    "s": "serviceDegradation",
-   "u": "2026-12-09T22:14:13+00:00"
+   "u": "2026-12-09T22:25:02+00:00"
   },
   "TM1489031": {
    "s": "serviceRestored",
