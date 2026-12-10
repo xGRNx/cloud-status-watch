@@ -170,13 +170,13 @@
   }
  },
  "health": {},
- "last_run_date": "2026-12-10",
+ "last_run_date": "2026-12-11",
  "ms365": {
   "active": false,
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-10T16:50:00+00:00",
+  "updated": "2026-12-10T17:00:01+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -389,8 +389,8 @@
    "u": "2026-11-26T23:40:11+00:00"
   },
   "EX1586904": {
-   "s": "investigating",
-   "u": "2026-12-10T15:50:01+00:00"
+   "s": "serviceDegradation",
+   "u": "2026-12-10T16:37:10+00:00"
   },
   "IT1549049": {
    "s": "serviceRestored",
@@ -482,7 +482,7 @@
   },
   "MP1579270": {
    "s": "serviceDegradation",
-   "u": "2026-12-04T21:32:15+00:00"
+   "u": "2026-12-10T16:26:28+00:00"
   },
   "OD1530155": {
    "s": "serviceRestored",
