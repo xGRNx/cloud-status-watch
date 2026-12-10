@@ -44,6 +44,24 @@
    - `AWS_ALERT_FILTER` (ไม่บังคับ) = ดูหัวข้อตัวกรองด้านล่าง
 4. **ทดสอบรอบแรก**: แท็บ Actions → cloud-status-watch → Run workflow
    รอบแรกจะส่งข้อความ "เริ่มเฝ้าระวัง" พร้อมค่าที่อ่านได้จากแต่ละแหล่ง
+5. **ตั้งเวลาจากภายนอก (แนะนำ)**
+   schedule ใน `watch.yml` ไม่รับประกันว่าจะได้รัน จากข้อมูลจริงของ repo นี้ (พ.ย.–ธ.ค. 2569) ตั้งไว้ทุก 10 นาที (144 ครั้งต่อวัน) แต่ได้รันจริงราว 2–4 ครั้งต่อวัน จึงใช้ได้แค่เป็นตัวสำรอง ให้ใช้ scheduler ภายนอก (เช่น cron-job.org) สั่งรันแทน
+   - สร้าง **fine-grained personal access token**: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens
+     - Repository access: **Only select repositories** → เลือก repo นี้เท่านั้น
+     - Permissions: **Actions = Read and write** (ไม่ต้องให้สิทธิ์อื่น)
+     - ตั้งวันหมดอายุ แล้วลงปฏิทินเตือนก่อนหมดอายุ
+   - ตั้ง scheduler ให้เรียกทุก 10 นาที:
+     ```
+     POST https://api.github.com/repos/<owner>/<repo>/actions/workflows/watch.yml/dispatches
+     Accept: application/vnd.github+json
+     Authorization: Bearer <token>
+     X-GitHub-Api-Version: 2022-11-28
+
+     {"ref": "main"}
+     ```
+     ถ้าสำเร็จ GitHub จะตอบ `204 No Content`
+   - รอบที่สั่งจากภายนอกจะแสดงในแท็บ Actions เป็น *"Manually run by <ชื่อเจ้าของ token>"* ซึ่งเป็นเรื่องปกติ ส่วนรอบจาก schedule ของ GitHub แสดงเป็น *"Scheduled"*
+   - token เก็บไว้ที่ scheduler เท่านั้น ห้าม commit ลง repo ถ้า token หมดอายุหรือ scheduler หยุด ระบบจะเหลือรันแค่จาก schedule ของ GitHub วันละไม่กี่ครั้ง
 
 Webhook URL คือกุญแจโพสต์เข้า channel ห้าม commit ลง repo
 
