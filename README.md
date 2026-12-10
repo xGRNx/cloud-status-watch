@@ -75,6 +75,7 @@ Webhook URL คือกุญแจโพสต์เข้า channel ห้�
 | `mismatch_time` | JSON กับ RSS ลงเวลา update ต่างกันเกิน 90 นาที | ทันที |
 | `stale` | ยังขึ้นว่ามีเหตุ แต่ไม่มี update เกิน 6 ชั่วโมง | ทันที |
 | `overdue` | เลยเวลา update ถัดไปที่ต้นทางประกาศไว้เกิน 60 นาที | ทันที |
+| `format_changed` | Microsoft 365 (JSON) ตอบเป็นรายการหลายรายการ แทนที่จะเป็น object เดียวตามปกติ ระบบยังใช้รายการแรก แต่ควรเปิดดูต้นทาง | ทันที |
 
 `stale` และ `overdue` ตรวจทั้งฝั่ง Microsoft 365 และฝั่ง consumer แยกกัน ถึงเกณฑ์ใดก่อนก็แจ้งครั้งเดียว ไม่ใช้กับ Azure, AWS และ Claude
 
@@ -84,11 +85,12 @@ Remark เดิมจะไม่ถูกแจ้งซ้ำทุกรอ�
 ## Log และ state
 
 - `logs/events-YYYY-MM.jsonl` หนึ่งบรรทัดต่อหนึ่งเหตุการณ์ มีเวลา UTC และเวลาไทย แยกไฟล์รายเดือน
-- `state/state.json` สถานะล่าสุดที่ใช้เทียบรอบถัดไป
+- `state/state.json` สถานะล่าสุดที่ใช้เทียบรอบถัดไป เขียนแบบ atomic (เขียนไฟล์ชั่วคราวก่อนแล้วค่อยแทนที่) ถ้ารอบรันถูกตัดกลางคัน ไฟล์จะยังเป็นฉบับเดิมที่สมบูรณ์
+- ถ้า `state/state.json` อ่านไม่ได้ (ไฟล์เสีย หรือแก้ด้วยมือผิด) ระบบจะไม่หยุดเฝ้า: เก็บไฟล์เดิมไว้ที่ `state/state.json.corrupt` เริ่มนับใหม่โดยบันทึกรายการที่มีอยู่แบบไม่แจ้งย้อนหลัง และแจ้ง remark ⚠️ หนึ่งครั้งพร้อมสาเหตุ
 - workflow จะ commit สองโฟลเดอร์นี้เมื่อมีการเปลี่ยนแปลง ประวัติ commit จึงเป็นหลักฐานเวลาอีกชั้นหนึ่ง
 - ถ้าส่ง Discord ไม่สำเร็จ ระบบจะไม่บันทึก state รอบนั้น เพื่อให้รอบถัดไปส่งใหม่
 
-ประเภทเหตุการณ์ใน log: `startup`, `source_added`, `new`, `update`, `resolved`, `info`, `aws`, `id_lookup`, `close_lookup`, `remark`, `remark_cleared`
+ประเภทเหตุการณ์ใน log: `startup`, `source_added`, `new`, `update`, `resolved`, `info`, `aws`, `id_lookup`, `close_lookup`, `remark`, `remark_cleared`, `state_reset`
 รายการ AWS ที่ไม่ได้แจ้งจะมี `notified: false` พร้อม `skip_reason` (`filtered`, `old`, `cap`) ส่วน incident ของ Claude ที่ update ล่าสุดเก่ากว่า 24 ชั่วโมงจะมี `skip_reason` เป็น `old`
 
 ## ทดสอบบนเครื่อง
