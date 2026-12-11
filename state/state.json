@@ -128,6 +128,11 @@
    "pub": "2026-11-13T11:58:45+00:00",
    "title": "Elevated errors on claude.ai, Claude Code, and platform.claude.com"
   },
+  "https://status.claude.com/incidents/ny2cxjf1b0hr": {
+   "label": "Investigating",
+   "pub": "2026-12-11T00:49:32+00:00",
+   "title": "Elevated errors for Claude Fable 5.2, Claude Mythos 5.2 and Claude Opus 5.5 fast mode"
+  },
   "https://status.claude.com/incidents/pgz8r13pk4sm": {
    "label": "Resolved",
    "pub": "2026-11-10T21:47:48+00:00",
@@ -153,11 +158,6 @@
    "pub": "2026-11-13T21:49:44+00:00",
    "title": "Elevated errors affecting the Microsoft 365 connector"
   },
-  "https://status.claude.com/incidents/vx06kp8wfpq2": {
-   "label": "Resolved",
-   "pub": "2026-10-25T08:49:29+00:00",
-   "title": "Elevated errors for Claude Fable 5.1"
-  },
   "https://status.claude.com/incidents/yl30wkjblcm6": {
    "label": "Resolved",
    "pub": "2026-11-25T05:32:26+00:00",
@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-11T00:40:00+00:00",
+  "updated": "2026-12-11T00:50:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
