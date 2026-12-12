@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-12T21:50:00+00:00",
+  "updated": "2026-12-12T22:00:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -466,7 +466,7 @@
   },
   "MO1589093": {
    "s": "serviceDegradation",
-   "u": "2026-12-12T18:51:52+00:00"
+   "u": "2026-12-12T21:31:36+00:00"
   },
   "MP1507695": {
    "s": "serviceDegradation",
@@ -502,7 +502,7 @@
   },
   "PL1589395": {
    "s": "serviceDegradation",
-   "u": "2026-12-12T12:58:25+00:00"
+   "u": "2026-12-12T21:33:40+00:00"
   },
   "PP1550869": {
    "s": "postIncidentReviewPublished",
