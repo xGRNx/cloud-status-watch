@@ -169,30 +169,14 @@
    "title": "Elevated errors for multiple models"
   }
  },
- "health": {
-  "ms_consumer": {
-   "alerted": true,
-   "code": "blocked",
-   "n": 1
-  },
-  "ms_json": {
-   "alerted": true,
-   "code": "blocked",
-   "n": 1
-  },
-  "ms_rss": {
-   "alerted": true,
-   "code": "blocked",
-   "n": 1
-  }
- },
+ "health": {},
  "last_run_date": "2026-12-12",
  "ms365": {
   "active": false,
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-12T04:10:00+00:00",
+  "updated": "2026-12-12T04:30:01+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -308,10 +292,6 @@
    "s": "postIncidentReviewPublished",
    "u": "2026-12-06T23:16:26+00:00"
   },
-  "DZ1528748": {
-   "s": "serviceRestored",
-   "u": "2026-10-29T14:36:51+00:00"
-  },
   "DZ1528963": {
    "s": "serviceRestored",
    "u": "2026-10-30T18:35:18+00:00"
@@ -400,6 +380,10 @@
    "s": "investigationSuspended",
    "u": "2026-12-10T18:04:18+00:00"
   },
+  "EX1588968": {
+   "s": "serviceDegradation",
+   "u": "2026-12-12T04:00:00+00:00"
+  },
   "IT1549049": {
    "s": "serviceRestored",
    "u": "2026-12-09T01:38:09+00:00"
@@ -422,7 +406,7 @@
   },
   "IT1587173": {
    "s": "serviceRestored",
-   "u": "2026-12-12T03:45:01+00:00"
+   "u": "2026-12-12T03:46:19+00:00"
   },
   "MO1447619": {
    "s": "serviceRestored",
@@ -606,7 +590,7 @@
   },
   "WP1588978": {
    "s": "investigating",
-   "u": "2026-12-12T03:28:29+00:00"
+   "u": "2026-12-12T04:03:53+00:00"
   }
  }
 }
