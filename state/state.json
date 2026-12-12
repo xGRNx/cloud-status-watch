@@ -169,7 +169,23 @@
    "title": "Elevated errors for multiple models"
   }
  },
- "health": {},
+ "health": {
+  "ms_consumer": {
+   "alerted": true,
+   "code": "blocked",
+   "n": 1
+  },
+  "ms_json": {
+   "alerted": true,
+   "code": "blocked",
+   "n": 1
+  },
+  "ms_rss": {
+   "alerted": true,
+   "code": "blocked",
+   "n": 1
+  }
+ },
  "last_run_date": "2026-12-12",
  "ms365": {
   "active": false,
