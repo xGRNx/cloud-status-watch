@@ -43,7 +43,7 @@
  },
  "azure": {
   "azure-storage-experiencing-issues-across-multiple-regions": {
-   "pub": "2026-12-13T18:57:30+00:00",
+   "pub": "2026-12-13T18:00:00+00:00",
    "title": "Azure Storage experiencing issues across multiple regions"
   }
  },
@@ -181,7 +181,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-13T19:00:00+00:00",
+  "updated": "2026-12-13T19:10:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
