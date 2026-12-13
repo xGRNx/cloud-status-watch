@@ -32,8 +32,28 @@ jobs:
           git add state logs 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no changes"
-          else
-            git commit -m "watch: $(date -u +%Y-%m-%dT%H:%MZ)"
-            git pull --rebase --autostash
-            git push
+            exit 0
           fi
+          git commit -m "watch: $(date -u +%Y-%m-%dT%H:%MZ)"
+
+          # Sync with GitHub. Network errors and 5xx responses are usually
+          # brief, so retry up to 3 times. A rebase conflict cannot be fixed
+          # automatically: abort it and stop; the next run starts from the
+          # latest state on GitHub.
+          for i in 1 2 3; do
+            if git pull --rebase --autostash; then
+              if git push; then
+                exit 0
+              fi
+            elif [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+              git rebase --abort
+              echo "::error::Rebase conflict with a newer commit; state from this run was not saved."
+              exit 1
+            fi
+            if [ "$i" -lt 3 ]; then
+              echo "::warning::Pull/push failed (attempt $i/3), retrying..."
+              sleep $((i * 10))
+            fi
+          done
+          echo "::error::Push failed after 3 attempts."
+          exit 1
