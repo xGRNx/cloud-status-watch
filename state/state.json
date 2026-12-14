@@ -172,12 +172,11 @@
  "health": {},
  "last_run_date": "2026-12-15",
  "ms365": {
-  "active": true,
-  "id_tries": 2,
-  "incident_id": "MO1591835",
-  "status": "Service degradation",
-  "title": "Some users may be unable to access multiple Microsoft 365 services",
-  "updated": "2026-12-14T16:42:14+00:00",
+  "active": false,
+  "incident_id": null,
+  "status": "Available",
+  "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
+  "updated": "2026-12-14T17:40:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -479,7 +478,7 @@
   },
   "MO1591835": {
    "s": "serviceDegradation",
-   "u": "2026-12-14T16:41:24+00:00"
+   "u": "2026-12-14T17:21:28+00:00"
   },
   "MP1507695": {
    "s": "serviceDegradation",
@@ -559,7 +558,7 @@
   },
   "TM1577123": {
    "s": "serviceDegradation",
-   "u": "2026-12-11T18:42:32+00:00"
+   "u": "2026-12-14T17:23:30+00:00"
   },
   "TM1578723": {
    "s": "serviceRestored",
@@ -571,7 +570,7 @@
   },
   "TM1591266": {
    "s": "serviceDegradation",
-   "u": "2026-12-14T12:54:51+00:00"
+   "u": "2026-12-14T17:14:10+00:00"
   },
   "TM1591302": {
    "s": "serviceDegradation",
