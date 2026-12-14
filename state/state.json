@@ -41,7 +41,12 @@
    "https://status.aws.amazon.com/#multipleservices-me-south-1_1789467748"
   ]
  },
- "azure": {},
+ "azure": {
+  "active-azure-dns": {
+   "pub": "2026-12-14T14:33:56+00:00",
+   "title": "Active- Azure DNS"
+  }
+ },
  "claude": {
   "https://status.claude.com/incidents/0q89dylg9vjk": {
    "label": "Resolved",
@@ -176,7 +181,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-14T14:30:00+00:00",
+  "updated": "2026-12-14T14:40:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
