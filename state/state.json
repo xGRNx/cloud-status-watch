@@ -175,7 +175,7 @@
   }
  },
  "health": {},
- "last_run_date": "2026-12-14",
+ "last_run_date": "2026-12-15",
  "ms365": {
   "active": true,
   "id_tries": 2,
@@ -484,7 +484,7 @@
   },
   "MO1591835": {
    "s": "serviceDegradation",
-   "u": "2026-12-14T16:05:46+00:00"
+   "u": "2026-12-14T16:41:24+00:00"
   },
   "MP1507695": {
    "s": "serviceDegradation",
