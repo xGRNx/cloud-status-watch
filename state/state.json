@@ -178,8 +178,8 @@
  "last_run_date": "2026-12-14",
  "ms365": {
   "active": true,
-  "id_tries": 1,
-  "incident_id": null,
+  "id_tries": 2,
+  "incident_id": "MO1591835",
   "status": "Service degradation",
   "title": "Some users may be unable to access multiple Microsoft 365 services",
   "updated": "2026-12-14T14:58:26+00:00",
@@ -480,7 +480,7 @@
   },
   "MO1591835": {
    "s": "serviceDegradation",
-   "u": "2026-12-14T13:40:35+00:00"
+   "u": "2026-12-14T14:50:39+00:00"
   },
   "MP1507695": {
    "s": "serviceDegradation",
