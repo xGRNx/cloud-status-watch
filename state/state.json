@@ -177,11 +177,12 @@
  "health": {},
  "last_run_date": "2026-12-14",
  "ms365": {
-  "active": false,
+  "active": true,
+  "id_tries": 1,
   "incident_id": null,
-  "status": "Available",
-  "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-14T14:50:00+00:00",
+  "status": "Service degradation",
+  "title": "Some users may be unable to access multiple Microsoft 365 services",
+  "updated": "2026-12-14T14:58:26+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
