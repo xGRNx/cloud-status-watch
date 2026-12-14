@@ -41,12 +41,7 @@
    "https://status.aws.amazon.com/#multipleservices-me-south-1_1789467748"
   ]
  },
- "azure": {
-  "active-azure-dns": {
-   "pub": "2026-12-14T15:46:22+00:00",
-   "title": "Active- Azure DNS"
-  }
- },
+ "azure": {},
  "claude": {
   "https://status.claude.com/incidents/0q89dylg9vjk": {
    "label": "Resolved",
