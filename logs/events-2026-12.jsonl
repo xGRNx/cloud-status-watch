@@ -381,3 +381,6 @@
 {"ts_utc": "2026-12-16T12:00:38+00:00", "ts_ict": "2026-12-16T19:00:38+07:00", "type": "remark", "source": "ms_json", "code": "blocked", "detail": "HTTP 403"}
 {"ts_utc": "2026-12-16T12:00:38+00:00", "ts_ict": "2026-12-16T19:00:38+07:00", "type": "remark", "source": "ms_rss", "code": "blocked", "detail": "HTTP 403"}
 {"ts_utc": "2026-12-16T12:00:38+00:00", "ts_ict": "2026-12-16T19:00:38+07:00", "type": "remark", "source": "ms_consumer", "code": "blocked", "detail": "HTTP 403"}
+{"ts_utc": "2026-12-16T12:10:14+00:00", "ts_ict": "2026-12-16T19:10:14+07:00", "type": "remark_cleared", "source": "ms_json", "code": "blocked"}
+{"ts_utc": "2026-12-16T12:10:14+00:00", "ts_ict": "2026-12-16T19:10:14+07:00", "type": "remark_cleared", "source": "ms_rss", "code": "blocked"}
+{"ts_utc": "2026-12-16T12:10:14+00:00", "ts_ict": "2026-12-16T19:10:14+07:00", "type": "remark_cleared", "source": "ms_consumer", "code": "blocked"}
