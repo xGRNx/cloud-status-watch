@@ -169,14 +169,20 @@
    "title": "Elevated errors for multiple models"
   }
  },
- "health": {},
+ "health": {
+  "claude": {
+   "alerted": false,
+   "code": "http_error",
+   "n": 1
+  }
+ },
  "last_run_date": "2026-12-18",
  "ms365": {
   "active": false,
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-17T23:10:00+00:00",
+  "updated": "2026-12-17T23:20:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
