@@ -43,11 +43,6 @@
  },
  "azure": {},
  "claude": {
-  "https://status.claude.com/incidents/0q89dylg9vjk": {
-   "label": "Resolved",
-   "pub": "2026-10-27T09:56:46+00:00",
-   "title": "Elevated errors for Claude Sonnet 5.5"
-  },
   "https://status.claude.com/incidents/0x1yvzkfmmxj": {
    "label": "Resolved",
    "pub": "2026-11-27T10:49:33+00:00",
@@ -57,6 +52,11 @@
    "label": "Resolved",
    "pub": "2026-11-17T21:51:09+00:00",
    "title": "Some users unable to sign in with Apple on claude.ai and the Claude iOS app"
+  },
+  "https://status.claude.com/incidents/2bh29nlrjdcv": {
+   "label": "Identified",
+   "pub": "2026-12-18T15:27:46+00:00",
+   "title": "Elevated errors for Claude Mythos 5.2 and Claude Fable 5.2"
   },
   "https://status.claude.com/incidents/34wq7gxnxvvm": {
    "label": "Resolved",
@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-18T15:20:01+00:00",
+  "updated": "2026-12-18T15:30:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
