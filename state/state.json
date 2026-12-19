@@ -113,15 +113,15 @@
    "pub": "2026-12-07T08:21:35+00:00",
    "title": "Elevated errors for multiple models"
   },
+  "https://status.claude.com/incidents/km1ylh66ddcx": {
+   "label": "Investigating",
+   "pub": "2026-12-19T17:55:43+00:00",
+   "title": "Some users unable to sign in with Apple on the Claude iOS app"
+  },
   "https://status.claude.com/incidents/kw2lxj1th04c": {
    "label": "Resolved",
    "pub": "2026-11-08T08:54:43+00:00",
    "title": "Degraded performance for Claude Fable 5.1"
-  },
-  "https://status.claude.com/incidents/lqhknfdjrcst": {
-   "label": "Resolved",
-   "pub": "2026-10-27T15:50:17+00:00",
-   "title": "Elevated errors for Claude Sonnet 5.5"
   },
   "https://status.claude.com/incidents/nn11wk485zfn": {
    "label": "Resolved",
@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-19T17:50:00+00:00",
+  "updated": "2026-12-19T18:00:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
