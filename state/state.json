@@ -115,7 +115,7 @@
   },
   "https://status.claude.com/incidents/km1ylh66ddcx": {
    "label": "Update",
-   "pub": "2026-12-20T00:09:11+00:00",
+   "pub": "2026-12-20T04:11:30+00:00",
    "title": "Some users unable to sign in with Apple on the Claude iOS app"
   },
   "https://status.claude.com/incidents/kw2lxj1th04c": {
@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-20T04:10:00+00:00",
+  "updated": "2026-12-20T04:20:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
