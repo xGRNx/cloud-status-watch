@@ -114,8 +114,8 @@
    "title": "Elevated errors for multiple models"
   },
   "https://status.claude.com/incidents/km1ylh66ddcx": {
-   "label": "Update",
-   "pub": "2026-12-20T04:11:30+00:00",
+   "label": "Monitoring",
+   "pub": "2026-12-21T16:26:19+00:00",
    "title": "Some users unable to sign in with Apple on the Claude iOS app"
   },
   "https://status.claude.com/incidents/kw2lxj1th04c": {
@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-21T16:20:01+00:00",
+  "updated": "2026-12-21T16:30:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -486,7 +486,7 @@
   },
   "PB1595148": {
    "s": "serviceDegradation",
-   "u": "2026-12-18T16:18:50+00:00"
+   "u": "2026-12-21T16:09:37+00:00"
   },
   "PL1589395": {
    "s": "postIncidentReviewPublished",
@@ -590,7 +590,7 @@
   },
   "WP1599005": {
    "s": "serviceDegradation",
-   "u": "2026-12-19T02:26:05+00:00"
+   "u": "2026-12-21T15:49:35+00:00"
   }
  }
 }
