@@ -467,3 +467,4 @@
 {"ts_utc": "2026-12-21T12:40:33+00:00", "ts_ict": "2026-12-21T19:40:33+07:00", "type": "remark_cleared", "source": "ms_json", "code": "blocked"}
 {"ts_utc": "2026-12-21T12:40:33+00:00", "ts_ict": "2026-12-21T19:40:33+07:00", "type": "remark_cleared", "source": "ms_rss", "code": "blocked"}
 {"ts_utc": "2026-12-21T12:40:33+00:00", "ts_ict": "2026-12-21T19:40:33+07:00", "type": "remark_cleared", "source": "ms_consumer", "code": "blocked"}
+{"ts_utc": "2026-12-21T15:00:25+00:00", "ts_ict": "2026-12-21T22:00:25+07:00", "type": "resolved", "source": "upenn", "key": "TM1598497", "status": "serviceRestored", "previous": "serviceDegradation", "service": "Microsoft Teams", "classification": "advisory", "title": "Admins' change notifications for call records may have taken up to 12 hours to propagate", "updated": "2026-12-21T14:31:20+00:00", "notified": false, "skip_reason": "filtered"}
