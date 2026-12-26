@@ -170,13 +170,13 @@
   }
  },
  "health": {},
- "last_run_date": "2026-12-26",
+ "last_run_date": "2026-12-27",
  "ms365": {
   "active": false,
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-26T16:50:00+00:00",
+  "updated": "2026-12-26T17:00:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
