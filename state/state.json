@@ -154,8 +154,8 @@
    "title": "Elevated errors affecting the Microsoft 365 connector"
   },
   "https://status.claude.com/incidents/vvbkfxvwkx5m": {
-   "label": "Monitoring",
-   "pub": "2026-12-27T11:37:41+00:00",
+   "label": "Update",
+   "pub": "2026-12-27T12:13:28+00:00",
    "title": "Some Claude Code on the web and Claude Cowork sessions unresponsive"
   },
   "https://status.claude.com/incidents/yl30wkjblcm6": {
@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-27T12:10:00+00:00",
+  "updated": "2026-12-27T12:20:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
