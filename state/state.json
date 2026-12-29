@@ -1,10 +1,6 @@
 {
  "aws": {
   "seen": [
-   "https://status.aws.amazon.com/#connect-eu-central-1_1798467283",
-   "https://status.aws.amazon.com/#connect-eu-central-1_1798471159",
-   "https://status.aws.amazon.com/#connect-eu-central-1_1798472796",
-   "https://status.aws.amazon.com/#connect-eu-central-1_1798477631",
    "https://status.aws.amazon.com/#multipleservices-me-central-1_1772369485",
    "https://status.aws.amazon.com/#multipleservices-me-central-1_1772371152",
    "https://status.aws.amazon.com/#multipleservices-me-central-1_1772374140",
@@ -180,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-29T17:00:00+00:00",
+  "updated": "2026-12-29T17:10:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
