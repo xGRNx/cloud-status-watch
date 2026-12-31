@@ -68,6 +68,11 @@
    "pub": "2026-11-30T20:45:25+00:00",
    "title": "Claude for Microsoft 365 add-in missing for some users"
   },
+  "https://status.claude.com/incidents/69zc2j27fhhf": {
+   "label": "Monitoring",
+   "pub": "2026-12-31T17:31:41+00:00",
+   "title": "Some purchases in the Claude iOS app failed or were delayed"
+  },
   "https://status.claude.com/incidents/6prv10gjdpz1": {
    "label": "Resolved",
    "pub": "2026-11-18T01:44:40+00:00",
@@ -133,11 +138,6 @@
    "pub": "2026-11-10T21:47:48+00:00",
    "title": "Elevated errors on Fable 52 and Mythos 52"
   },
-  "https://status.claude.com/incidents/phg1y2yh07n2": {
-   "label": "Resolved",
-   "pub": "2026-10-28T20:05:18+00:00",
-   "title": "Elevated errors affecting the Google Calendar connector"
-  },
   "https://status.claude.com/incidents/qrpz8k79qm7x": {
    "label": "Resolved",
    "pub": "2026-11-14T04:23:05+00:00",
@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-31T17:30:00+00:00",
+  "updated": "2026-12-31T17:40:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
