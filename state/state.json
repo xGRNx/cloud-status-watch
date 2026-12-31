@@ -70,7 +70,7 @@
   },
   "https://status.claude.com/incidents/69zc2j27fhhf": {
    "label": "Update",
-   "pub": "2026-12-31T18:21:26+00:00",
+   "pub": "2026-12-31T19:32:16+00:00",
    "title": "Some purchases in the Claude iOS app failed or were delayed"
   },
   "https://status.claude.com/incidents/6prv10gjdpz1": {
@@ -176,8 +176,8 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2026-12-31T19:30:01+00:00",
-  "via": "RSS"
+  "updated": "2026-12-31T19:40:00+00:00",
+  "via": "JSON"
  },
  "ms_consumer": {
   "Microsoft 365 (Consumer)": "Operational",
