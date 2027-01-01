@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2027-01-01T08:30:00+00:00",
+  "updated": "2027-01-01T08:40:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -591,6 +591,45 @@
   "WP1599005": {
    "s": "serviceRestored",
    "u": "2026-12-22T00:42:25+00:00"
+  }
+ },
+ "web": {
+  "items": {
+   "aws": [],
+   "azure": [],
+   "claude": [],
+   "ms365": [],
+   "ms_consumer": [],
+   "upenn": [
+    {
+     "id": "SP1585383",
+     "service": "SharePoint Online",
+     "source": "upenn",
+     "started_at": "2026-12-09T13:20:20+00:00",
+     "status": "investigationSuspended",
+     "title": "Users may be unable to render content editor webpart with custom JavaScript in Classic SharePoint Online sites",
+     "updated_at": "2026-12-17T18:16:46+00:00",
+     "url": "https://mailservices.isc.upenn.edu/computing/email/penno365/alerts/ms-incidents.html"
+    },
+    {
+     "id": "EX1586904",
+     "service": "Exchange Online",
+     "source": "upenn",
+     "started_at": "2026-12-10T15:47:04+00:00",
+     "status": "investigationSuspended",
+     "title": "Some users may be unable to access Outlook or send and receive Exchange Online email messages",
+     "updated_at": "2026-12-10T18:04:18+00:00",
+     "url": "https://mailservices.isc.upenn.edu/computing/email/penno365/alerts/ms-incidents.html"
+    }
+   ]
+  },
+  "read_at": {
+   "aws": "2027-01-01T08:40:15+00:00",
+   "azure": "2027-01-01T08:40:15+00:00",
+   "claude": "2027-01-01T08:40:15+00:00",
+   "ms365": "2027-01-01T08:40:15+00:00",
+   "ms_consumer": "2027-01-01T08:40:15+00:00",
+   "upenn": "2027-01-01T08:40:15+00:00"
   }
  }
 }

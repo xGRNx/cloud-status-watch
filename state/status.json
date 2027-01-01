@@ -1,0 +1,140 @@
+{
+ "checked_at": "2027-01-01T08:40:15+00:00",
+ "history": [
+  {
+   "closed_at": "2027-01-01T03:19:08+00:00",
+   "first_seen_at": "2026-12-31T17:40:12+00:00",
+   "id": "https://status.claude.com/incidents/69zc2j27fhhf",
+   "source": "claude",
+   "status": "Resolved",
+   "title": "Some purchases in the Claude iOS app failed or were delayed",
+   "url": "https://status.claude.com/incidents/69zc2j27fhhf"
+  },
+  {
+   "closed_at": "2026-12-31T00:59:29+00:00",
+   "first_seen_at": "2026-12-14T09:00:24+00:00",
+   "id": "MO1588495",
+   "service": "Microsoft 365 suite",
+   "source": "upenn",
+   "status": "serviceRestored",
+   "title": "Users may periodically be asked to sign-in whenever Microsoft Office apps are restarted",
+   "url": "https://mailservices.isc.upenn.edu/computing/email/penno365/alerts/ms-incidents.html"
+  },
+  {
+   "closed_at": "2026-12-28T15:46:36+00:00",
+   "first_seen_at": "2026-12-28T14:20:18+00:00",
+   "id": "connect-eu-central-1_1798477631",
+   "region": "eu-central-1",
+   "service": "connect",
+   "source": "aws",
+   "title": "Amazon Connect Real-Time Metrics Issue in EU-CENTRAL-1 Region",
+   "url": "https://health.aws.amazon.com/health/status"
+  },
+  {
+   "closed_at": "2026-12-27T13:14:16+00:00",
+   "first_seen_at": "2026-12-27T11:30:31+00:00",
+   "id": "https://status.claude.com/incidents/vvbkfxvwkx5m",
+   "source": "claude",
+   "status": "Resolved",
+   "title": "Some Claude Code on the web and Claude Cowork sessions unresponsive",
+   "url": "https://status.claude.com/incidents/vvbkfxvwkx5m"
+  }
+ ],
+ "history_days": 7,
+ "providers": [
+  {
+   "id": "ms365",
+   "items": [
+    {
+     "id": "SP1585383",
+     "service": "SharePoint Online",
+     "source": "upenn",
+     "started_at": "2026-12-09T13:20:20+00:00",
+     "status": "investigationSuspended",
+     "title": "Users may be unable to render content editor webpart with custom JavaScript in Classic SharePoint Online sites",
+     "updated_at": "2026-12-17T18:16:46+00:00",
+     "url": "https://mailservices.isc.upenn.edu/computing/email/penno365/alerts/ms-incidents.html"
+    },
+    {
+     "id": "EX1586904",
+     "service": "Exchange Online",
+     "source": "upenn",
+     "started_at": "2026-12-10T15:47:04+00:00",
+     "status": "investigationSuspended",
+     "title": "Some users may be unable to access Outlook or send and receive Exchange Online email messages",
+     "updated_at": "2026-12-10T18:04:18+00:00",
+     "url": "https://mailservices.isc.upenn.edu/computing/email/penno365/alerts/ms-incidents.html"
+    }
+   ],
+   "kind": "incidents",
+   "sources": [
+    {
+     "checked_at": "2027-01-01T08:40:15+00:00",
+     "id": "ms365",
+     "stale_after_minutes": 30,
+     "url": "https://status.cloud.microsoft/"
+    },
+    {
+     "checked_at": "2027-01-01T08:40:15+00:00",
+     "id": "upenn",
+     "stale_after_minutes": 75,
+     "url": "https://mailservices.isc.upenn.edu/computing/email/penno365/alerts/ms-incidents.html"
+    }
+   ]
+  },
+  {
+   "id": "ms_consumer",
+   "items": [],
+   "kind": "incidents",
+   "sources": [
+    {
+     "checked_at": "2027-01-01T08:40:15+00:00",
+     "id": "ms_consumer",
+     "stale_after_minutes": 30,
+     "url": "https://status.cloud.microsoft/m365"
+    }
+   ]
+  },
+  {
+   "id": "azure",
+   "items": [],
+   "kind": "incidents",
+   "sources": [
+    {
+     "checked_at": "2027-01-01T08:40:15+00:00",
+     "id": "azure",
+     "stale_after_minutes": 30,
+     "url": "https://azure.status.microsoft/en-us/status/"
+    }
+   ]
+  },
+  {
+   "id": "aws",
+   "items": [],
+   "kind": "notices",
+   "sources": [
+    {
+     "checked_at": "2027-01-01T08:40:15+00:00",
+     "id": "aws",
+     "stale_after_minutes": 30,
+     "url": "https://health.aws.amazon.com/health/status"
+    }
+   ]
+  },
+  {
+   "id": "claude",
+   "items": [],
+   "kind": "incidents",
+   "sources": [
+    {
+     "checked_at": "2027-01-01T08:40:15+00:00",
+     "id": "claude",
+     "stale_after_minutes": 30,
+     "url": "https://status.claude.com/"
+    }
+   ]
+  }
+ ],
+ "schema": 1,
+ "version": "0.4.0"
+}
