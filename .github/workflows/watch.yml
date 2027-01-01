@@ -18,6 +18,10 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Always start from the newest commit on main, not the commit that was
+          # current when this run was queued, so the state is never outdated.
+          ref: main
 
       - name: Run watcher
         env:
