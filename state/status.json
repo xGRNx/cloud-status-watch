@@ -1,5 +1,5 @@
 {
- "checked_at": "2027-01-01T09:40:29+00:00",
+ "checked_at": "2027-01-01T09:50:11+00:00",
  "history": [
   {
    "closed_at": "2027-01-01T03:19:08+00:00",
@@ -41,12 +41,14 @@
   }
  ],
  "history_days": 7,
+ "long_running_days": 7,
  "providers": [
   {
    "id": "ms365",
    "items": [
     {
      "id": "SP1585383",
+     "long_running": true,
      "service": "SharePoint Online",
      "source": "upenn",
      "started_at": "2026-12-09T13:20:20+00:00",
@@ -57,6 +59,7 @@
     },
     {
      "id": "EX1586904",
+     "long_running": true,
      "service": "Exchange Online",
      "source": "upenn",
      "started_at": "2026-12-10T15:47:04+00:00",
@@ -69,7 +72,7 @@
    "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-01T09:40:29+00:00",
+     "checked_at": "2027-01-01T09:50:11+00:00",
      "id": "ms365",
      "stale_after_minutes": 30,
      "url": "https://status.cloud.microsoft/"
@@ -88,7 +91,7 @@
    "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-01T09:40:29+00:00",
+     "checked_at": "2027-01-01T09:50:11+00:00",
      "id": "ms_consumer",
      "stale_after_minutes": 30,
      "url": "https://status.cloud.microsoft/m365"
@@ -101,7 +104,7 @@
    "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-01T09:40:29+00:00",
+     "checked_at": "2027-01-01T09:50:11+00:00",
      "id": "azure",
      "stale_after_minutes": 30,
      "url": "https://azure.status.microsoft/en-us/status/"
@@ -110,11 +113,36 @@
   },
   {
    "id": "aws",
-   "items": [],
-   "kind": "notices",
+   "items": [
+    {
+     "id": "multipleservices-me-central-1_1789468030",
+     "long_running": true,
+     "region": "me-central-1",
+     "service": "multipleservices",
+     "source": "aws",
+     "started_at": "2026-03-01T12:51:25+00:00",
+     "status": "Service disruption",
+     "title": "Increased Error Rates",
+     "updated_at": "2026-09-15T10:27:10+00:00",
+     "url": "https://health.aws.amazon.com/health/status"
+    },
+    {
+     "id": "multipleservices-me-south-1_1789467748",
+     "long_running": true,
+     "region": "me-south-1",
+     "service": "multipleservices",
+     "source": "aws",
+     "started_at": "2026-03-02T05:56:27+00:00",
+     "status": "Service disruption",
+     "title": "Increased Error Rates",
+     "updated_at": "2026-09-15T10:22:28+00:00",
+     "url": "https://health.aws.amazon.com/health/status"
+    }
+   ],
+   "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-01T09:40:29+00:00",
+     "checked_at": "2027-01-01T09:50:11+00:00",
      "id": "aws",
      "stale_after_minutes": 30,
      "url": "https://health.aws.amazon.com/health/status"
@@ -127,7 +155,7 @@
    "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-01T09:40:29+00:00",
+     "checked_at": "2027-01-01T09:50:11+00:00",
      "id": "claude",
      "stale_after_minutes": 30,
      "url": "https://status.claude.com/"
@@ -136,5 +164,5 @@
   }
  ],
  "schema": 1,
- "version": "0.4.0"
+ "version": "0.4.1"
 }

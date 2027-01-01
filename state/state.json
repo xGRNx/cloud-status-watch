@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2027-01-01T09:40:00+00:00",
+  "updated": "2027-01-01T09:50:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -595,7 +595,30 @@
  },
  "web": {
   "items": {
-   "aws": [],
+   "aws": [
+    {
+     "id": "multipleservices-me-central-1_1789468030",
+     "region": "me-central-1",
+     "service": "multipleservices",
+     "source": "aws",
+     "started_at": "2026-03-01T12:51:25+00:00",
+     "status": "Service disruption",
+     "title": "Increased Error Rates",
+     "updated_at": "2026-09-15T10:27:10+00:00",
+     "url": "https://health.aws.amazon.com/health/status"
+    },
+    {
+     "id": "multipleservices-me-south-1_1789467748",
+     "region": "me-south-1",
+     "service": "multipleservices",
+     "source": "aws",
+     "started_at": "2026-03-02T05:56:27+00:00",
+     "status": "Service disruption",
+     "title": "Increased Error Rates",
+     "updated_at": "2026-09-15T10:22:28+00:00",
+     "url": "https://health.aws.amazon.com/health/status"
+    }
+   ],
    "azure": [],
    "claude": [],
    "ms365": [],
@@ -624,11 +647,11 @@
    ]
   },
   "read_at": {
-   "aws": "2027-01-01T09:40:29+00:00",
-   "azure": "2027-01-01T09:40:29+00:00",
-   "claude": "2027-01-01T09:40:29+00:00",
-   "ms365": "2027-01-01T09:40:29+00:00",
-   "ms_consumer": "2027-01-01T09:40:29+00:00",
+   "aws": "2027-01-01T09:50:11+00:00",
+   "azure": "2027-01-01T09:50:11+00:00",
+   "claude": "2027-01-01T09:50:11+00:00",
+   "ms365": "2027-01-01T09:50:11+00:00",
+   "ms_consumer": "2027-01-01T09:50:11+00:00",
    "upenn": "2027-01-01T09:30:24+00:00"
   }
  }
