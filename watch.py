@@ -23,7 +23,7 @@ from pathlib import Path
 
 # ---------------------------------------------------------------- ค่าตั้งต้น
 ICT = timezone(timedelta(hours=7))
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 UA = f"cloud-status-watch/{VERSION} (personal status monitor)"
 TIMEOUT = 25
 MAX_BYTES = 3_000_000
@@ -76,7 +76,7 @@ FAIL_THRESHOLD = 2         # blocked/network/http error ต้องเกิด
 STATUS_SCHEMA = 1          # เพิ่มเลขเมื่อเปลี่ยนรูปแบบจนหน้าเว็บเดิมอ่านไม่ได้ (เพิ่ม field ใหม่ไม่ต้องเปลี่ยน)
 STATUS_HISTORY_DAYS = 7    # เก็บเหตุที่ปิดแล้วย้อนหลังกี่วัน
 STATUS_HISTORY_MAX = 50    # จำนวนเหตุในประวัติสูงสุด
-AWS_NOTICE_HOURS = 24      # แสดงประกาศ AWS ย้อนหลังกี่ชั่วโมง (feed ไม่บอกว่าเหตุใดยังเปิดอยู่)
+LONG_RUNNING_DAYS = 7      # เหตุที่ยังเปิดอยู่แต่ไม่มี update เกินกี่วันถือเป็นเหตุต่อเนื่อง
 # ผู้ให้บริการแต่ละราย: (id, [(แหล่ง, เกินกี่นาทีไม่ได้อ่านถือว่าข้อมูลเก่า, หน้าทางการหรือหน้าที่มา)])
 STATUS_PROVIDERS = [
     ("ms365", [("ms365", 30, PUBLIC_PAGE["ms365"]), ("upenn", 75, SOURCES["upenn"][1])]),
@@ -542,13 +542,24 @@ def aws_done(title):
     return "operating normally" in title.lower() or "[resolved]" in title.lower()
 
 
-def aws_event(guid, title):
-    """คืน (key, ชื่อเหตุ) ของประกาศ AWS หนึ่งรายการ — ประกาศหลายฉบับของเหตุเดียวกันได้ key เดียวกัน
-    เช่น "Service impact: X" และ "Service is operating normally: [Resolved] X" """
-    svc, region = aws_parts(guid)
-    name = re.sub(r"^(service [a-z ]+|informational message)\s*:\s*", "", title, flags=re.I)
-    name = re.sub(r"^\[resolved\]\s*", "", name, flags=re.I).strip() or title
-    return f"{svc}|{region}|{name.lower()}", name
+def aws_split(title):
+    """"Service disruption: X" -> ("Service disruption", "X") และตัด [Resolved] หน้าชื่อเหตุออก"""
+    m = re.match(r"^(service [a-z ]+|informational message)\s*:\s*(.*)$", title, flags=re.I | re.S)
+    status, name = (m.group(1), m.group(2)) if m else ("", title)
+    return status, re.sub(r"^\[resolved\]\s*", "", name, flags=re.I).strip() or title
+
+
+def aws_events(items):
+    """รวมประกาศ AWS เป็นเหตุ: บริการและ region เดียวกันต่อเนื่องกันจนกว่าจะมีประกาศปิด
+    (ชื่อเหตุใช้แยกไม่ได้ เพราะ AWS เปลี่ยนชื่อระหว่างเหตุเดียวกัน)
+    คืน dict: (svc, region) -> {"start": เวลาประกาศแรก, "last": ประกาศล่าสุด, "open": ยังไม่มีประกาศปิด}"""
+    out = {}
+    for i in sorted((i for i in items if i["pub"]), key=lambda i: i["pub"]):
+        ev, done = out.get(aws_parts(i["guid"])), aws_done(i["title"])
+        if ev is None or (not ev["open"] and not done):
+            ev = out[aws_parts(i["guid"])] = {"start": i["pub"]}
+        ev.update(last=i, open=not done)
+    return out
 
 
 def web_item(source, key, title, status, updated, **extra):
@@ -557,22 +568,15 @@ def web_item(source, key, title, status, updated, **extra):
             **{k: v for k, v in extra.items() if v}}
 
 
-def web_aws(items, now):
-    """ประกาศ AWS ในรอบ AWS_NOTICE_HOURS ทุก region (ไม่ใช้ AWS_ALERT_FILTER) เหลือฉบับล่าสุดต่อเหตุ"""
-    latest = {}
-    for i in items:
-        if not i["pub"] or now - i["pub"] > timedelta(hours=AWS_NOTICE_HOURS):
-            continue
-        key, name = aws_event(i["guid"], clean(i["title"], 250))
-        if key not in latest or i["pub"] > latest[key][0]:
-            latest[key] = (i["pub"], i, name)
+def web_aws(items):
+    """เหตุของ AWS ที่ยังไม่มีประกาศปิด ทุก region (ไม่ใช้ AWS_ALERT_FILTER) ใหม่สุดก่อน"""
     out = []
-    for pub, i, name in sorted(latest.values(), key=lambda x: x[0], reverse=True):
-        svc, region = aws_parts(i["guid"])
-        out.append(web_item("aws", i["guid"].split("#", 1)[-1], name,
-                            "resolved" if aws_done(i["title"]) else "posted", iso(pub),
-                            service=svc, region=region, url=PUBLIC_PAGE["aws"]))
-    return out
+    for (svc, region), ev in aws_events(items).items():
+        if ev["open"]:
+            status, name = aws_split(clean(ev["last"]["title"], 250))
+            out.append(web_item("aws", ev["last"]["guid"].split("#", 1)[-1], name, status, iso(ev["last"]["pub"]),
+                                started_at=iso(ev["start"]), service=svc, region=region, url=PUBLIC_PAGE["aws"]))
+    return sorted(out, key=lambda x: x["updated_at"], reverse=True)
 
 
 def web_history(rows, now):
@@ -586,7 +590,7 @@ def web_history(rows, now):
             continue
         title, ident, extra = e.get("title") or None, e.get("key"), {}
         if src == "aws":
-            key, title = aws_event(e.get("key") or "", title or "")
+            key, title = aws_parts(e.get("key") or ""), aws_split(title or "")[1]
             ident = (e.get("key") or "").split("#", 1)[-1]
             kind = "resolved" if aws_done(e.get("title") or "") else "update"
             extra = {"service": e.get("service"), "region": e.get("region")}
@@ -602,7 +606,11 @@ def web_history(rows, now):
         if rec is None or (rec["closed_at"] and kind in ("new", "update")):
             if kind == "info" or (kind == "resolved" and src == "ms_consumer"):
                 continue        # ไม่เคยเห็นตอนเปิด หรือเป็นแค่การเปลี่ยนป้ายหลังปิดเหตุ
-            rec = {"source": src, "first_seen_at": e["ts_utc"] if kind != "resolved" else None, "closed_at": None}
+            # เห็นครั้งแรกตอนเหตุเริ่มไปนานแล้ว (หรือเริ่มก่อนช่วง log ที่อ่าน) = ไม่รู้ระยะเวลาจริง จึงไม่ใส่ค่า
+            began = parse_dt(e.get("started"))
+            late = began and parse_dt(e["ts_utc"]) - began > timedelta(hours=24)
+            known = kind == "new" or (src == "aws" and kind == "update" and not late) or (rec and kind == "update")
+            rec = {"source": src, "first_seen_at": e["ts_utc"] if known else None, "closed_at": None}
             live[slot] = rec
             closed.append(rec)
         rec.update({k: v for k, v in {"id": ident, "title": title, "status": e.get("status"), **extra}.items() if v})
@@ -652,12 +660,15 @@ def build_status(web, rows, now):
         public_ids = {i["id"] for i in found if i["source"] == "ms365" and i["id"]}
         # เหตุเดียวกันจากหน้าสาธารณะและ admin center แสดงครั้งเดียว
         found = [i for i in found if not (i["source"] == "upenn" and i["id"] in public_ids)]
+        old = now - timedelta(days=LONG_RUNNING_DAYS)
+        found = [{**i, "long_running": True} if i["updated_at"] and parse_dt(i["updated_at"]) < old else i
+                 for i in found]
         providers.append({
-            "id": pid, "kind": "notices" if pid == "aws" else "incidents", "items": found,
+            "id": pid, "kind": "incidents", "items": found,
             "sources": [{"id": src, "checked_at": read_at.get(src), "stale_after_minutes": mins, "url": url}
                         for src, mins, url in sources]})
     return {"schema": STATUS_SCHEMA, "version": VERSION, "checked_at": iso(now),
-            "providers": providers, "history_days": STATUS_HISTORY_DAYS, "history": web_history(rows, now)}
+            "providers": providers, "long_running_days": LONG_RUNNING_DAYS, "history_days": STATUS_HISTORY_DAYS, "history": web_history(rows, now)}
 
 
 # ---------------------------------------------------------------- main
@@ -900,6 +911,7 @@ def main():
         fresh = sorted((i for i in aws if i["guid"] not in seen),
                        key=lambda i: i["pub"] or datetime.min.replace(tzinfo=timezone.utc))
         sent = skipped = 0
+        events = aws_events(aws)
         for i in fresh if seeded else []:
             svc, region = aws_parts(i["guid"])
             hay = " ".join((i["guid"], i["title"], i["desc"])).lower()
@@ -918,13 +930,14 @@ def main():
             else:
                 skipped += reason == "cap"
             log("aws", "aws", key=i["guid"], region=region, service=svc, title=clean(i["title"], 250),
-                updated=iso(i["pub"]), notified=notify, skip_reason=reason)
+                updated=iso(i["pub"]), started=iso(events[(svc, region)]["start"]) if i["pub"] else None,
+                notified=notify, skip_reason=reason)
         if skipped:
             embeds.append(embed("info", f"AWS: มีอีก {skipped} รายการที่ไม่ได้แสดง", "ดูรายละเอียดในไฟล์ log หรือหน้า AWS Health",
                                 url=PUBLIC_PAGE["aws"]))
         readings["AWS"] = f"feed มี {len(aws)} รายการ, ใหม่รอบนี้ {len(fresh) if seeded else 0}"
         state["aws"] = {"seen": sorted(i["guid"] for i in aws)}
-        web_put("aws", web_aws(aws, now))
+        web_put("aws", web_aws(aws))
 
     # ---- Microsoft 365 ผ่าน admin center ของ tenant อื่น (หน้า UPenn)
     # ดึงเมื่อถึงคิว (ทุก UPENN_EVERY_MINUTES) / ยังไม่เคยบันทึก / รอบก่อนดึงไม่สำเร็จ / รอบนี้ดึงมาแล้วด้วยเหตุอื่น
