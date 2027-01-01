@@ -176,7 +176,7 @@
   "incident_id": null,
   "status": "Available",
   "title": "This site is updated when service issues are preventing tenant administrators from accessing Service health in the Microsoft 365 admin center",
-  "updated": "2027-01-01T12:20:00+00:00",
+  "updated": "2027-01-01T12:30:00+00:00",
   "via": "JSON"
  },
  "ms_consumer": {
@@ -472,10 +472,6 @@
    "s": "postIncidentReviewPublished",
    "u": "2026-12-18T17:34:48+00:00"
   },
-  "OP1611128": {
-   "s": "falsePositive",
-   "u": "2026-12-31T12:15:57+00:00"
-  },
   "PB1591263": {
    "s": "serviceRestored",
    "u": "2026-12-15T20:42:37+00:00"
@@ -507,6 +503,10 @@
   "TM1550488": {
    "s": "postIncidentReviewPublished",
    "u": "2026-11-19T22:13:11+00:00"
+  },
+  "TM1560260": {
+   "s": "serviceRestored",
+   "u": "2026-11-19T11:38:27+00:00"
   },
   "TM1561667": {
    "s": "serviceRestored",
@@ -647,12 +647,12 @@
    ]
   },
   "read_at": {
-   "aws": "2027-01-01T12:20:34+00:00",
-   "azure": "2027-01-01T12:20:34+00:00",
-   "claude": "2027-01-01T12:20:34+00:00",
-   "ms365": "2027-01-01T12:20:34+00:00",
-   "ms_consumer": "2027-01-01T12:20:34+00:00",
-   "upenn": "2027-01-01T12:00:19+00:00"
+   "aws": "2027-01-01T12:30:18+00:00",
+   "azure": "2027-01-01T12:30:18+00:00",
+   "claude": "2027-01-01T12:30:18+00:00",
+   "ms365": "2027-01-01T12:30:18+00:00",
+   "ms_consumer": "2027-01-01T12:30:18+00:00",
+   "upenn": "2027-01-01T12:30:18+00:00"
   }
  }
 }
