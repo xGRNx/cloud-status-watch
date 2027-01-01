@@ -23,7 +23,8 @@ from pathlib import Path
 
 # ---------------------------------------------------------------- ค่าตั้งต้น
 ICT = timezone(timedelta(hours=7))
-UA = "cloud-status-watch/0.3.3 (personal status monitor)"
+VERSION = "0.4.0"
+UA = f"cloud-status-watch/{VERSION} (personal status monitor)"
 TIMEOUT = 25
 MAX_BYTES = 3_000_000
 
@@ -69,7 +70,21 @@ CLAUDE_MAX_AGE_HOURS = 24  # incident ของ Claude ที่ update ล่�
 # ป้ายสถานะที่ถือว่าปิดเหตุ — ยืนยันจากข้อมูลจริงแล้วเฉพาะ Resolved ที่เหลือเป็นค่ามาตรฐานของ Statuspage
 CLAUDE_CLOSED = {"resolved", "postmortem", "completed"}
 ID_MAX_TRIES = 6           # จำนวนรอบที่ลองค้น incident ID ซ้ำต่อหนึ่งหัวข้อ (นอกเหนือจากตอนมี update)
-FAIL_THRESHOLD = 2         # network/http error ต้องเกิดติดกันกี่รอบจึง remark
+FAIL_THRESHOLD = 2         # blocked/network/http error ต้องเกิดติดกันกี่รอบจึง remark
+
+# ---- status.json (ข้อมูลสำหรับหน้าเว็บ)
+STATUS_SCHEMA = 1          # เพิ่มเลขเมื่อเปลี่ยนรูปแบบจนหน้าเว็บเดิมอ่านไม่ได้ (เพิ่ม field ใหม่ไม่ต้องเปลี่ยน)
+STATUS_HISTORY_DAYS = 7    # เก็บเหตุที่ปิดแล้วย้อนหลังกี่วัน
+STATUS_HISTORY_MAX = 50    # จำนวนเหตุในประวัติสูงสุด
+AWS_NOTICE_HOURS = 24      # แสดงประกาศ AWS ย้อนหลังกี่ชั่วโมง (feed ไม่บอกว่าเหตุใดยังเปิดอยู่)
+# ผู้ให้บริการแต่ละราย: (id, [(แหล่ง, เกินกี่นาทีไม่ได้อ่านถือว่าข้อมูลเก่า, หน้าทางการหรือหน้าที่มา)])
+STATUS_PROVIDERS = [
+    ("ms365", [("ms365", 30, PUBLIC_PAGE["ms365"]), ("upenn", 75, SOURCES["upenn"][1])]),
+    ("ms_consumer", [("ms_consumer", 30, PUBLIC_PAGE["ms_consumer"])]),
+    ("azure", [("azure", 30, PUBLIC_PAGE["azure"])]),
+    ("aws", [("aws", 30, PUBLIC_PAGE["aws"])]),
+    ("claude", [("claude", 30, PUBLIC_PAGE["claude"])]),
+]
 
 COLOR = {"new": 0xE74C3C, "update": 0xE67E22, "resolved": 0x2ECC71,
          "remark": 0x95A5A6, "info": 0x3498DB}
@@ -86,7 +101,7 @@ PROBLEM_TEXT = {
     "overdue": f"เลยเวลา update ถัดไปที่ต้นทางประกาศไว้เกิน {OVERDUE_MINUTES} นาที — ข้อมูลอาจค้าง",
     "format_changed": "รูปแบบข้อมูลเปลี่ยนจากที่เคยเห็น — ยังอ่านได้ แต่ควรตรวจสอบว่าเลือกข้อมูลถูกรายการ",
 }
-IMMEDIATE = {"blocked", "parse", "shape", "mismatch_status", "mismatch_time", "stale", "overdue",
+IMMEDIATE = {"parse", "shape", "mismatch_status", "mismatch_time", "stale", "overdue",
              "format_changed"}
 TH_MONTH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
             "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
@@ -518,6 +533,133 @@ def embed(kind, title, desc="", fields=(), url=None, footer=None):
     return e
 
 
+# ---------------------------------------------------------------- status.json (หน้าเว็บ)
+def upenn_watched(service, classification):
+    return (classification or "").lower() == "incident" and (service or "").lower() in UPENN_SERVICES
+
+
+def aws_done(title):
+    return "operating normally" in title.lower() or "[resolved]" in title.lower()
+
+
+def aws_event(guid, title):
+    """คืน (key, ชื่อเหตุ) ของประกาศ AWS หนึ่งรายการ — ประกาศหลายฉบับของเหตุเดียวกันได้ key เดียวกัน
+    เช่น "Service impact: X" และ "Service is operating normally: [Resolved] X" """
+    svc, region = aws_parts(guid)
+    name = re.sub(r"^(service [a-z ]+|informational message)\s*:\s*", "", title, flags=re.I)
+    name = re.sub(r"^\[resolved\]\s*", "", name, flags=re.I).strip() or title
+    return f"{svc}|{region}|{name.lower()}", name
+
+
+def web_item(source, key, title, status, updated, **extra):
+    """หนึ่งรายการใน status.json — updated คือเวลา update ล่าสุดที่ต้นทางระบุ"""
+    return {"source": source, "id": key, "title": title or None, "status": status or None, "updated_at": updated,
+            **{k: v for k, v in extra.items() if v}}
+
+
+def web_aws(items, now):
+    """ประกาศ AWS ในรอบ AWS_NOTICE_HOURS ทุก region (ไม่ใช้ AWS_ALERT_FILTER) เหลือฉบับล่าสุดต่อเหตุ"""
+    latest = {}
+    for i in items:
+        if not i["pub"] or now - i["pub"] > timedelta(hours=AWS_NOTICE_HOURS):
+            continue
+        key, name = aws_event(i["guid"], clean(i["title"], 250))
+        if key not in latest or i["pub"] > latest[key][0]:
+            latest[key] = (i["pub"], i, name)
+    out = []
+    for pub, i, name in sorted(latest.values(), key=lambda x: x[0], reverse=True):
+        svc, region = aws_parts(i["guid"])
+        out.append(web_item("aws", i["guid"].split("#", 1)[-1], name,
+                            "resolved" if aws_done(i["title"]) else "posted", iso(pub),
+                            service=svc, region=region, url=PUBLIC_PAGE["aws"]))
+    return out
+
+
+def web_history(rows, now):
+    """รวมเหตุการณ์ใน log เป็นรายการเหตุที่ปิดแล้วในรอบ STATUS_HISTORY_DAYS วัน ใหม่สุดก่อน
+    first_seen_at = เวลาที่ระบบเห็นครั้งแรก (ไม่ใช่เวลาเริ่มเหตุ) ไม่มีค่า = ไม่เห็นตอนเปิดเหตุ"""
+    page = {src: url for _, sources in STATUS_PROVIDERS for src, _, url in sources}
+    live, closed = {}, []
+    for e in rows:
+        src, kind = e.get("source"), e.get("type")
+        if src not in page or kind not in ("new", "update", "resolved", "info", "aws"):
+            continue
+        title, ident, extra = e.get("title") or None, e.get("key"), {}
+        if src == "aws":
+            key, title = aws_event(e.get("key") or "", title or "")
+            ident = (e.get("key") or "").split("#", 1)[-1]
+            kind = "resolved" if aws_done(e.get("title") or "") else "update"
+            extra = {"service": e.get("service"), "region": e.get("region")}
+        elif src == "ms365":
+            key, ident = "ms365", e.get("incident_id")     # หน้าสาธารณะแสดงได้ทีละเหตุ
+        else:
+            key = ident
+            if src == "ms_consumer":
+                extra = {"service": key}
+            elif src == "upenn":
+                extra = {"service": e.get("service"), "classification": e.get("classification")}
+        slot, rec = (src, key), live.get((src, key))
+        if rec is None or (rec["closed_at"] and kind in ("new", "update")):
+            if kind == "info" or (kind == "resolved" and src == "ms_consumer"):
+                continue        # ไม่เคยเห็นตอนเปิด หรือเป็นแค่การเปลี่ยนป้ายหลังปิดเหตุ
+            rec = {"source": src, "first_seen_at": e["ts_utc"] if kind != "resolved" else None, "closed_at": None}
+            live[slot] = rec
+            closed.append(rec)
+        rec.update({k: v for k, v in {"id": ident, "title": title, "status": e.get("status"), **extra}.items() if v})
+        rec["url"] = key if src == "claude" else page[src]
+        if kind == "resolved" and not rec["closed_at"]:
+            rec["closed_at"] = e.get("updated") if src in ("claude", "aws", "upenn") and e.get("updated") else e["ts_utc"]
+    since = now - timedelta(days=STATUS_HISTORY_DAYS)
+    out = []
+    for rec in closed:
+        cls = rec.pop("classification", None)
+        if not rec["closed_at"] or parse_dt(rec["closed_at"]) < since:
+            continue
+        if rec["source"] == "upenn" and not upenn_watched(rec.get("service"), cls):
+            continue
+        out.append(rec)
+    # เหตุเดียวกันจากหน้าสาธารณะและ admin center แสดงครั้งเดียว
+    public_ids = {x["id"] for x in out if x["source"] == "ms365" and x.get("id")}
+    out = [x for x in out if not (x["source"] == "upenn" and x.get("id") in public_ids)]
+    out.sort(key=lambda x: parse_dt(x["closed_at"]), reverse=True)
+    return out[:STATUS_HISTORY_MAX]
+
+
+def recent_log_rows(log_dir, now):
+    """อ่าน log เดือนนี้และเดือนก่อน (พอสำหรับประวัติ 7 วันและหาเวลาที่เห็นครั้งแรก)"""
+    this = now.astimezone(ICT)
+    last = this.replace(day=1) - timedelta(days=1)
+    rows = []
+    for d in (last, this):
+        path = Path(log_dir) / f"events-{d:%Y-%m}.jsonl"
+        for line in path.read_text(encoding="utf-8").splitlines() if path.exists() else []:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue            # บรรทัดเสียไม่ควรทำให้ทั้งหน้าเว็บหยุด
+            if isinstance(row, dict) and row.get("ts_utc"):
+                rows.append(row)
+    return rows
+
+
+def build_status(web, rows, now):
+    """ประกอบ status.json จากข้อมูลที่อ่านได้ล่าสุดของแต่ละแหล่ง
+    ไม่ใส่ผลของ AWS_ALERT_FILTER เพราะค่านั้นอยู่ใน secret"""
+    read_at, items = web.get("read_at", {}), web.get("items", {})
+    providers = []
+    for pid, sources in STATUS_PROVIDERS:
+        found = [i for src, _, _ in sources for i in items.get(src, [])]
+        public_ids = {i["id"] for i in found if i["source"] == "ms365" and i["id"]}
+        # เหตุเดียวกันจากหน้าสาธารณะและ admin center แสดงครั้งเดียว
+        found = [i for i in found if not (i["source"] == "upenn" and i["id"] in public_ids)]
+        providers.append({
+            "id": pid, "kind": "notices" if pid == "aws" else "incidents", "items": found,
+            "sources": [{"id": src, "checked_at": read_at.get(src), "stale_after_minutes": mins, "url": url}
+                        for src, mins, url in sources]})
+    return {"schema": STATUS_SCHEMA, "version": VERSION, "checked_at": iso(now),
+            "providers": providers, "history_days": STATUS_HISTORY_DAYS, "history": web_history(rows, now)}
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -548,12 +690,20 @@ def main():
     health = state.setdefault("health", {})
 
     embeds, logs, problems, readings = [], [], {}, {}
+    web = state.setdefault("web", {})      # ข้อมูลล่าสุดต่อแหล่งสำหรับ status.json
+    web.setdefault("read_at", {})
+    web.setdefault("items", {})
     upenn_tried = False
     unchecked = set()   # remark ที่รอบนี้ตรวจไม่ได้ จึงยังไม่ถือว่าปิด
 
     def log(kind, source, **kw):
         logs.append({"ts_utc": iso(now), "ts_ict": now.astimezone(ICT).isoformat(timespec="seconds"),
                      "type": kind, "source": source, **kw})
+
+    def web_put(source, items):
+        """เก็บเฉพาะรอบที่อ่านแหล่งนั้นได้ ถ้าอ่านไม่ได้ให้คงค่าเดิมและเวลาเดิมไว้"""
+        web["read_at"][source] = iso(now)
+        web["items"][source] = items
 
     upenn_cache = {}
 
@@ -676,6 +826,9 @@ def main():
             log(kind, "ms365", status=cur["status"], title=shown.get("title"), updated=cur["updated"],
                 incident_id=shown.get("incident_id"), via=src, notified=True)
         state["ms365"] = cur
+        web_put("ms365", [web_item("ms365", cur["incident_id"], cur["title"], cur["status"], cur["updated"],
+                                   started_at=iso(parse_when(rec.get("start"))), url=PUBLIC_PAGE["ms365"])]
+                if active else [])
     else:
         readings["Microsoft 365"] = "อ่านไม่ได้ทั้งสองช่องทาง"
 
@@ -703,6 +856,9 @@ def main():
             embeds.append(embed(kind, head, desc, fields, PUBLIC_PAGE["ms_consumer"]))
             log(kind, "ms_consumer", key=name, status=v["status"], previous=was, title=v["title"], notified=True)
         state["ms_consumer"] = {n: v["status"] for n, v in cons.items()}
+        web_put("ms_consumer", [web_item("ms_consumer", n, cons[n]["title"], cons[n]["status"], iso(cons[n]["updated"]),
+                                         service=n, started_at=iso(parse_when(cons[n]["start"])),
+                                         url=PUBLIC_PAGE["ms_consumer"]) for n in sorted(down)])
         was_code = health.get("consumer_stale", {}).get("code")
         late = {n: f for n in down for f in [freshness(now, cons[n]["updated"], cons[n]["next"], was_code)] if f}
         if late:
@@ -733,6 +889,8 @@ def main():
                                     url=PUBLIC_PAGE["azure"]))
                 log("resolved", "azure", key=guid, title=was["title"], notified=True)
         state["azure"] = cur_a
+        web_put("azure", [web_item("azure", i["guid"], clean(i["title"], 250), None, iso(i["pub"]),
+                                   url=PUBLIC_PAGE["azure"]) for i in az])
 
     # ---- AWS (feed เป็นประวัติ update — แจ้งเฉพาะรายการที่ยังไม่เคยเห็น)
     aws = load("aws", rss_items)
@@ -750,7 +908,7 @@ def main():
             notify = passes and not too_old and sent < AWS_MAX_ALERTS
             reason = None if notify else ("old" if too_old else "filtered" if not passes else "cap")
             if notify:
-                done = "operating normally" in i["title"].lower() or "[resolved]" in i["title"].lower()
+                done = aws_done(i["title"])
                 kind = "resolved" if done else "new"
                 embeds.append(embed(kind, ("🟢" if done else "🔴") + f" AWS: {svc} ({region})",
                                     f"**{clean(i['title'], 250)}**\n{clean(i['desc'])}",
@@ -766,18 +924,20 @@ def main():
                                 url=PUBLIC_PAGE["aws"]))
         readings["AWS"] = f"feed มี {len(aws)} รายการ, ใหม่รอบนี้ {len(fresh) if seeded else 0}"
         state["aws"] = {"seen": sorted(i["guid"] for i in aws)}
+        web_put("aws", web_aws(aws, now))
 
     # ---- Microsoft 365 ผ่าน admin center ของ tenant อื่น (หน้า UPenn)
     # ดึงเมื่อถึงคิว (ทุก UPENN_EVERY_MINUTES) / ยังไม่เคยบันทึก / รอบก่อนดึงไม่สำเร็จ / รอบนี้ดึงมาแล้วด้วยเหตุอื่น
     seeded = "upenn_feed" in state
     due = (now.hour * 60 + now.minute) % UPENN_EVERY_MINUTES < RUN_INTERVAL_MINUTES
-    ents = upenn_entries() if (due or not seeded or "upenn" in health or upenn_tried) else None
+    ents = upenn_entries() if (due or not seeded or "upenn" in health or upenn_tried
+                               or "upenn" not in web["read_at"]) else None
     if ents is not None:
         prev_u, cur_u, sent, open_n = state.get("upenn_feed", {}), {}, 0, 0
         for e in sorted(ents.values(), key=lambda e: e["upd"] or datetime.min.replace(tzinfo=timezone.utc)):
             me = {"s": e["status"], "u": iso(e["upd"])}
             cur_u[e["id"]] = me
-            watched = e["cls"].lower() == "incident" and e["svc"].lower() in UPENN_SERVICES
+            watched = upenn_watched(e["svc"], e["cls"])
             done = is_ok(e["status"])
             open_n += watched and not done
             was = prev_u.get(e["id"])
@@ -819,6 +979,11 @@ def main():
                                 url=SOURCES["upenn"][1], footer=UPENN_NOTE))
             log("source_added", "upenn", reading=readings["Microsoft 365 (admin center ผ่าน UPenn)"])
         state["upenn_feed"] = cur_u
+        web_put("upenn", [web_item("upenn", e["id"], e["title"], e["status"], iso(e["upd"]), service=e["svc"],
+                                   started_at=iso(parse_when(post_fields("", e["desc"])["start"]) or e["start"]),
+                                   url=SOURCES["upenn"][1])
+                          for e in sorted(ents.values(), key=lambda e: iso(e["upd"]) or "", reverse=True)
+                          if upenn_watched(e["svc"], e["cls"]) and not is_ok(e["status"])])
 
     # ---- Claude (feed เป็นประวัติ incident — ติดตามราย incident ด้วย guid, รอบแรกบันทึกโดยไม่แจ้ง)
     cl = load("claude", read_claude)
@@ -858,6 +1023,8 @@ def main():
                                 url=PUBLIC_PAGE["claude"]))
             log("source_added", "claude", reading=readings["Claude"])
         state["claude"] = cur_cl
+        web_put("claude", [web_item("claude", i["guid"], i["title"], i["label"], iso(i["pub"]),
+                                    url=i["link"] or PUBLIC_PAGE["claude"]) for i in reversed(order) if not i["done"]])
 
     # ---- Remark เรื่องสุขภาพของแหล่งข้อมูล
     label = {**{k: v[0] for k, v in SOURCES.items()},
@@ -926,6 +1093,11 @@ def main():
         with log_path.open("a", encoding="utf-8") as fh:
             for row in logs:
                 fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    try:
+        write_json_atomic(Path(args.state_dir) / "status.json",
+                          build_status(web, recent_log_rows(args.log_dir, now), now))
+    except Exception as e:      # หน้าเว็บมีปัญหาต้องไม่ทำให้การเฝ้าและการบันทึก state หยุด
+        print(f"::warning::สร้าง status.json ไม่สำเร็จ ({type(e).__name__}: {e}) หน้าเว็บจะแสดงข้อมูลเดิมจนกว่าจะเก่าเกินเกณฑ์")
     print(f"ส่ง {len(embeds)} ข้อความ, บันทึก log {len(logs)} บรรทัด")
 
 
