@@ -1,5 +1,5 @@
 {
- "checked_at": "2027-01-02T10:40:13+00:00",
+ "checked_at": "2027-01-02T10:50:12+00:00",
  "history": [
   {
    "closed_at": "2027-01-01T03:19:08+00:00",
@@ -72,7 +72,7 @@
    "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-02T10:40:13+00:00",
+     "checked_at": "2027-01-02T10:50:12+00:00",
      "id": "ms365",
      "stale_after_minutes": 30,
      "url": "https://status.cloud.microsoft/"
@@ -91,7 +91,7 @@
    "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-02T10:40:13+00:00",
+     "checked_at": "2027-01-02T10:50:12+00:00",
      "id": "ms_consumer",
      "stale_after_minutes": 30,
      "url": "https://status.cloud.microsoft/m365"
@@ -104,7 +104,7 @@
    "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-02T10:40:13+00:00",
+     "checked_at": "2027-01-02T10:50:12+00:00",
      "id": "azure",
      "stale_after_minutes": 30,
      "url": "https://azure.status.microsoft/en-us/status/"
@@ -142,7 +142,7 @@
    "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-02T10:40:13+00:00",
+     "checked_at": "2027-01-02T10:50:12+00:00",
      "id": "aws",
      "stale_after_minutes": 30,
      "url": "https://health.aws.amazon.com/health/status"
@@ -155,7 +155,7 @@
    "kind": "incidents",
    "sources": [
     {
-     "checked_at": "2027-01-02T10:40:13+00:00",
+     "checked_at": "2027-01-02T10:50:12+00:00",
      "id": "claude",
      "stale_after_minutes": 30,
      "url": "https://status.claude.com/"
